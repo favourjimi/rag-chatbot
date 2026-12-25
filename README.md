@@ -3,6 +3,7 @@
 A chatbot that retrieves source content before answering, so its replies are grounded in that content.
 
 **Live app:** favour-rag-chatbot-6640.azurewebsites.net
+
 **Built with:** Python, FastAPI, React, Cohere, Azure App Service
 
 ## Architecture
