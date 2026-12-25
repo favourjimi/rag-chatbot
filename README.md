@@ -2,7 +2,7 @@
 
 A chatbot that retrieves source content before answering, so its replies are grounded in that content.
 
-**Live app:** favour-rag-chatbot-6640.azurewebsites.net
+**Live app:** https://favour-rag-chatbot-6640.azurewebsites.net
 
 **Built with:** Python, FastAPI, React, Cohere, Azure App Service
 
@@ -26,4 +26,4 @@ flowchart LR
 
 ## Test the live app
 
-    bash smoke-test.sh https://YOUR-APP.azurewebsites.net
+    bash smoke-test.sh https://favour-rag-chatbot-6640.azurewebsites.net
