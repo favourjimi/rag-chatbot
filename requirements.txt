@@ -1,0 +1,5 @@
+cohere>=7,<8
+fastapi
+gunicorn
+numpy
+uvicorn

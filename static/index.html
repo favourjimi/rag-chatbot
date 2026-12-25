@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RAG Chatbot</title>
+  <style>
+    body { font: 16px system-ui; max-width: 640px; margin: 40px auto; padding: 0 16px; }
+    form { display: flex; gap: 8px; }
+    input { flex: 1; padding: 10px; font: inherit; }
+    button { padding: 10px 16px; font: inherit; }
+    article { margin: 20px 0; padding: 16px; border: 1px solid #ccc; border-radius: 8px; }
+    .answer { white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="module">
+    import React, { useState } from "https://esm.sh/react@18.3.1";
+    import { createRoot } from "https://esm.sh/react-dom@18.3.1/client";
+    import htm from "https://esm.sh/htm@3.1.1";
+    const html = htm.bind(React.createElement);
+
+    function App() {
+      const [question, setQuestion] = useState("");
+      const [chats, setChats] = useState([]);
+      const [busy, setBusy] = useState(false);
+
+      async function ask(event) {
+        event.preventDefault();
+        setBusy(true);
+        let result;
+        try {
+          const response = await fetch("/api/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ question }),
+          });
+          const data = await response.json();
+          result = response.ok ? data : { answer: "Error: " + data.detail, sources: [] };
+        } catch {
+          result = { answer: "Could not reach the server.", sources: [] };
+        }
+        setChats([{ question, ...result }, ...chats]);
+        setQuestion("");
+        setBusy(false);
+      }
+
+      return html`
+        <h1>RAG Chatbot</h1>
+        <form onSubmit=${ask}>
+          <input aria-label="Question" required maxLength="500" value=${question}
+            onChange=${(e) => setQuestion(e.target.value)} />
+          <button disabled=${busy}>${busy ? "Thinking..." : "Ask"}</button>
+        </form>
+        ${chats.map((c, i) => html`
+          <article key=${chats.length - i}>
+            <strong>${c.question}</strong>
+            <p className="answer">${c.answer}</p>
+            ${c.sources.map((s, j) => html`
+              <details key=${j}><summary>${s.title}</summary>${s.snippet}</details>`)}
+          </article>`)}
+      `;
+    }
+    createRoot(document.getElementById("root")).render(html`<${App} />`);
+  </script>
+</body>
+</html>
